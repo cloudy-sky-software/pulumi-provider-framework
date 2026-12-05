@@ -249,27 +249,90 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 	if !ok {
 		return nil, errors.Errorf("unknown resource type %s", invokeTypeToken)
 	}
-	if crudMap.R == nil {
-		return nil, errors.Errorf("resource read endpoint is unknown for %s", invokeTypeToken)
-	}
 
-	httpEndpointPath := *crudMap.R
+	var httpReq *http.Request
+	switch {
+	case crudMap.R != nil:
+		// When the invoke is a GET request, all the user-provided
+		// args for the invoke are query-params.
+		queryParams, err := p.getFunctionQueryParams(args)
+		if err != nil {
+			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		}
 
-	queryParams, err := p.getFunctionQueryParams(args)
-	if err != nil {
-		return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
-	}
+		httpReq, err = p.createGetRequest(ctx, *crudMap.R, queryParams, args, nil)
+		if err != nil {
+			return nil, errors.Wrapf(err, "creating get request (type token: %s)", invokeTypeToken)
+		}
+	case crudMap.C != nil:
+		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpCreate, args)
+		if err != nil {
+			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		}
 
-	httpReq, err := p.createGetRequest(ctx, httpEndpointPath, queryParams, args, nil)
-	if err != nil {
-		return nil, errors.Wrapf(err, "creating get request (type token: %s)", invokeTypeToken)
+		b, err := json.Marshal(args.Mappable())
+		if err != nil {
+			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.C, http.MethodPost, b, queryParams, args, nil)
+		if err != nil {
+			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
+		}
+	case crudMap.U != nil:
+		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpUpdate, args)
+		if err != nil {
+			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		}
+
+		b, err := json.Marshal(args.Mappable())
+		if err != nil {
+			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.U, http.MethodPatch, b, queryParams, args, nil)
+		if err != nil {
+			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
+		}
+	case crudMap.D != nil:
+		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpDelete, args)
+		if err != nil {
+			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		}
+
+		b, err := json.Marshal(args.Mappable())
+		if err != nil {
+			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.R, http.MethodDelete, b, queryParams, args, nil)
+		if err != nil {
+			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
+		}
+	case crudMap.P != nil:
+		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpPut, args)
+		if err != nil {
+			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		}
+
+		b, err := json.Marshal(args.Mappable())
+		if err != nil {
+			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.P, http.MethodPut, b, queryParams, args, nil)
+		if err != nil {
+			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
+		}
+	default:
+		return nil, errors.Errorf("no endpoints available for invoke %s", invokeTypeToken)
 	}
 
 	if err := p.providerCallback.OnPreInvoke(ctx, req, httpReq); err != nil {
 		return nil, err
 	}
 
-	// Read the resource.
+	// Execute the invoke.
 	httpResp, err := p.httpClient.Do(httpReq)
 	if err != nil {
 		return nil, errors.Wrap(err, "executing http request")
@@ -292,7 +355,7 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 
 	defer httpResp.Body.Close()
 
-	var outputs interface{}
+	var outputs any
 	if err := json.Unmarshal(body, &outputs); err != nil {
 		return nil, errors.Wrap(err, "unmarshaling the response")
 	}

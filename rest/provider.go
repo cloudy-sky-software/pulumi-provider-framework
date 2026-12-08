@@ -250,95 +250,56 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		return nil, errors.Errorf("unknown resource type %s", invokeTypeToken)
 	}
 
-	var httpReq *http.Request
+	var httpEndpointPath string
+	var httpMethod string
+	var queryParams url.Values
+	var httpReqErr error
 	switch {
 	case crudMap.R != nil:
 		// When the invoke is a GET request, all the user-provided
 		// args for the invoke are query params.
-		queryParams, err := p.getFunctionQueryParams(args)
-		if err != nil {
-			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		queryParams, httpReqErr = p.getFunctionQueryParams(args)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "getting query params (type token: %s)", invokeTypeToken)
 		}
-
-		httpReq, err = p.createGetRequest(ctx, *crudMap.R, queryParams, args, nil)
-		if err != nil {
-			return nil, errors.Wrapf(err, "creating get request (type token: %s)", invokeTypeToken)
-		}
-	case crudMap.C != nil:
-		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpCreate, args)
-		if err != nil {
-			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
-		}
-
-		b, err := json.Marshal(args.Mappable())
-		if err != nil {
-			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
-		}
-
-		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.C, http.MethodPost, b, queryParams, args, nil)
-		if err != nil {
-			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
-		}
-	case crudMap.U != nil:
-		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpUpdate, args)
-		if err != nil {
-			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
-		}
-
-		b, err := json.Marshal(args.Mappable())
-		if err != nil {
-			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
-		}
-
-		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.U, http.MethodPatch, b, queryParams, args, nil)
-		if err != nil {
-			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
-		}
-	case crudMap.D != nil:
-		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpDelete, args)
-		if err != nil {
-			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
-		}
-
-		b, err := json.Marshal(args.Mappable())
-		if err != nil {
-			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
-		}
-
-		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.R, http.MethodDelete, b, queryParams, args, nil)
-		if err != nil {
-			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
-		}
-	case crudMap.P != nil:
-		queryParams, err := p.getResourceQueryParams(pulschemaPkg.QueryParamsOpPut, args)
-		if err != nil {
-			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
-		}
-
-		b, err := json.Marshal(args.Mappable())
-		if err != nil {
-			return nil, errors.Wrapf(err, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
-		}
-
-		httpReq, err = p.createHTTPRequestWithBody(ctx, *crudMap.P, http.MethodPut, b, queryParams, args, nil)
-		if err != nil {
-			return nil, errors.Wrapf(err, "creating post request (type token: %s)", invokeTypeToken)
+	case crudMap.C != nil, crudMap.U != nil, crudMap.D != nil, crudMap.P != nil:
+		queryParams, httpReqErr = p.getResourceQueryParams(pulschemaPkg.QueryParamsOpCreate, args)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "getting query params (type token: %s)", invokeTypeToken)
 		}
 	default:
 		return nil, errors.Errorf("no endpoints available for invoke %s", invokeTypeToken)
+	}
+
+	var httpReq *http.Request
+	if httpMethod == http.MethodGet {
+		httpReq, httpReqErr = p.createGetRequest(ctx, httpEndpointPath, queryParams, args, nil)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "creating get request (type token: %s)", invokeTypeToken)
+		}
+	} else {
+		b, marshalErr := json.Marshal(args.Mappable())
+		if marshalErr != nil {
+			return nil, errors.Wrapf(marshalErr, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, httpReqErr = p.createHTTPRequestWithBody(ctx, httpEndpointPath, httpMethod, b, queryParams, args, nil)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "creating post request (type token: %s)", invokeTypeToken)
+		}
 	}
 
 	if err := p.providerCallback.OnPreInvoke(ctx, req, httpReq); err != nil {
 		return nil, err
 	}
 
-	// Execute the invoke.
+	// Execute the HTTP request.
 	httpResp, err := p.httpClient.Do(httpReq)
 	if err != nil {
 		return nil, errors.Wrap(err, "executing http request")
 	}
 
-	if httpResp.StatusCode != http.StatusOK {
+	if !slices.Contains(validStatusCodesForInvokes, httpResp.StatusCode) {
 		body, err := io.ReadAll(httpResp.Body)
 		if err != nil {
 			return nil, errors.Wrap(err, "http request failed and the error response could not be read")
@@ -348,12 +309,21 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		return nil, errors.Errorf("http request failed (status: %s): %s", httpResp.Status, string(body))
 	}
 
+	if httpResp.StatusCode == http.StatusNoContent {
+		return &pulumirpc.InvokeResponse{}, nil
+	}
+
 	body, err := io.ReadAll(httpResp.Body)
 	if err != nil {
 		return nil, errors.Wrap(err, "reading response body")
 	}
 
 	defer httpResp.Body.Close()
+
+	if len(body) == 0 {
+		logging.V(3).Infof("Response body for invoke was empty (status code: %d; type token: %s)", httpResp.StatusCode, invokeTypeToken)
+		return &pulumirpc.InvokeResponse{}, nil
+	}
 
 	var outputs any
 	if err := json.Unmarshal(body, &outputs); err != nil {

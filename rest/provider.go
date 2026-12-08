@@ -249,33 +249,79 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 	if !ok {
 		return nil, errors.Errorf("unknown resource type %s", invokeTypeToken)
 	}
-	if crudMap.R == nil {
-		return nil, errors.Errorf("resource read endpoint is unknown for %s", invokeTypeToken)
+
+	getHTTPProps := func() (string, string, string) {
+		switch {
+		case crudMap.C != nil:
+			return http.MethodPost, pulschemaPkg.QueryParamsOpCreate, *crudMap.C
+		case crudMap.R != nil:
+			return http.MethodGet, pulschemaPkg.QueryParamsOpRead, *crudMap.R
+		case crudMap.U != nil:
+			return http.MethodPatch, pulschemaPkg.QueryParamsOpUpdate, *crudMap.U
+		case crudMap.D != nil:
+			return http.MethodDelete, pulschemaPkg.QueryParamsOpDelete, *crudMap.D
+		case crudMap.P != nil:
+			return http.MethodPut, pulschemaPkg.QueryParamsOpPut, *crudMap.P
+		default:
+			return "", "", ""
+		}
 	}
 
-	httpEndpointPath := *crudMap.R
+	var httpEndpointPath string
+	var httpMethod string
+	var queryParams url.Values
+	var httpReqErr error
+	switch {
+	case crudMap.R != nil:
+		httpMethod, _, httpEndpointPath = getHTTPProps()
+		// When the invoke is a GET request, all the user-provided
+		// args for the invoke are query params.
+		queryParams, httpReqErr = p.getFunctionQueryParams(args)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "getting query params (type token: %s)", invokeTypeToken)
+		}
+	default:
+		var op string
+		httpMethod, op, httpEndpointPath = getHTTPProps()
+		if httpMethod == "" {
+			return nil, errors.Errorf("no endpoints available for invoke %s", invokeTypeToken)
+		}
 
-	queryParams, err := p.getFunctionQueryParams(args)
-	if err != nil {
-		return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)
+		queryParams, httpReqErr = p.getResourceQueryParams(op, args)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "getting query params (type token: %s)", invokeTypeToken)
+		}
 	}
 
-	httpReq, err := p.createGetRequest(ctx, httpEndpointPath, queryParams, args, nil)
-	if err != nil {
-		return nil, errors.Wrapf(err, "creating get request (type token: %s)", invokeTypeToken)
+	var httpReq *http.Request
+	if httpMethod == http.MethodGet {
+		httpReq, httpReqErr = p.createGetRequest(ctx, httpEndpointPath, queryParams, args, nil)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "creating get request (type token: %s)", invokeTypeToken)
+		}
+	} else {
+		b, marshalErr := json.Marshal(args.Mappable())
+		if marshalErr != nil {
+			return nil, errors.Wrapf(marshalErr, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		}
+
+		httpReq, httpReqErr = p.createHTTPRequestWithBody(ctx, httpEndpointPath, httpMethod, b, queryParams, args, nil)
+		if httpReqErr != nil {
+			return nil, errors.Wrapf(httpReqErr, "creating post request (type token: %s)", invokeTypeToken)
+		}
 	}
 
 	if err := p.providerCallback.OnPreInvoke(ctx, req, httpReq); err != nil {
 		return nil, err
 	}
 
-	// Read the resource.
+	// Execute the HTTP request.
 	httpResp, err := p.httpClient.Do(httpReq)
 	if err != nil {
 		return nil, errors.Wrap(err, "executing http request")
 	}
 
-	if httpResp.StatusCode != http.StatusOK {
+	if !slices.Contains(validStatusCodesForInvokes, httpResp.StatusCode) {
 		body, err := io.ReadAll(httpResp.Body)
 		if err != nil {
 			return nil, errors.Wrap(err, "http request failed and the error response could not be read")
@@ -285,6 +331,10 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		return nil, errors.Errorf("http request failed (status: %s): %s", httpResp.Status, string(body))
 	}
 
+	if httpResp.StatusCode == http.StatusNoContent {
+		return &pulumirpc.InvokeResponse{}, nil
+	}
+
 	body, err := io.ReadAll(httpResp.Body)
 	if err != nil {
 		return nil, errors.Wrap(err, "reading response body")
@@ -292,7 +342,12 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 
 	defer httpResp.Body.Close()
 
-	var outputs interface{}
+	if len(body) == 0 {
+		logging.V(3).Infof("Response body for invoke was empty (status code: %d; type token: %s)", httpResp.StatusCode, invokeTypeToken)
+		return &pulumirpc.InvokeResponse{}, nil
+	}
+
+	var outputs any
 	if err := json.Unmarshal(body, &outputs); err != nil {
 		return nil, errors.Wrap(err, "unmarshaling the response")
 	}

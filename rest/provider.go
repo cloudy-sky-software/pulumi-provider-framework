@@ -254,7 +254,7 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 	switch {
 	case crudMap.R != nil:
 		// When the invoke is a GET request, all the user-provided
-		// args for the invoke are query-params.
+		// args for the invoke are query params.
 		queryParams, err := p.getFunctionQueryParams(args)
 		if err != nil {
 			return nil, errors.Wrapf(err, "getting query params (type token: %s)", invokeTypeToken)

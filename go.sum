@@ -84,8 +84,6 @@ github.com/clipperhouse/uax29/v2 v2.7.0 h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJ
 github.com/clipperhouse/uax29/v2 v2.7.0/go.mod h1:EFJ2TJMRUaplDxHKj1qAEhCtQPW2tJSwu5BF98AuoVM=
 github.com/cloudflare/circl v1.6.5 h1:O64F26HEqNhznd/hrC5KZXVKYuKM2rx4deZDTc4ihQA=
 github.com/cloudflare/circl v1.6.5/go.mod h1:h5LNyxAc5nTue9DS5jT+48en2PSDYt3zdGnz5OstK6c=
-github.com/cloudy-sky-software/pulschema v0.0.0-20261202230743-06bb82dbdc50 h1:V4Asm/Sa70w5EOgIKPNxCS/N4BlbEjidPN0TZaI7E28=
-github.com/cloudy-sky-software/pulschema v0.0.0-20261202230743-06bb82dbdc50/go.mod h1:xdmMFaFx8qINaPwOkFI7t0qRP2xAvjFTporYl8quWQM=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261208012405-e76c2db0cb51 h1:/WsMuTJmXsVqzCDbl4akZDj9Y1W0j406ehH3xo8og1E=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261208012405-e76c2db0cb51/go.mod h1:oF8Rg2lDqILSRnEeSBRj4T+sLZZfuaRIBpmWbaOZwcE=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
@@ -253,12 +251,8 @@ github.com/pulumi/appdash v0.0.0-20231130102222-75f619a67231 h1:vkHw5I/plNdTr435
 github.com/pulumi/appdash v0.0.0-20231130102222-75f619a67231/go.mod h1:murToZ2N9hNJzewjHBgfFdXhZKjY3z5cYC1VXk+lbFE=
 github.com/pulumi/inflector v0.2.1 h1:bqyiish3tq//vLeLiEstSFE5K7RNjy/ce47ed4QATu8=
 github.com/pulumi/inflector v0.2.1/go.mod h1:HUFCjcPTz96YtTuUlwG3i3EZG4WlniBvR9bd+iJxCUY=
-github.com/pulumi/pulumi-cloud-sdk/go v1.20261125.0 h1:2/3+TlWgJyzi+jiq1EoaQ37i7AqVbmyDBtVV6r+hwoc=
-github.com/pulumi/pulumi-cloud-sdk/go v1.20261125.0/go.mod h1:aMwd3130zrFnJzpXi0X+Jd9DidPGT2I5zwGOhqqQ/GA=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20261202.0 h1:iulVRAhqv/9CudCDN86G84wLlcSk5wEomm/l8DSO4N8=
 github.com/pulumi/pulumi-cloud-sdk/go v1.20261202.0/go.mod h1:aMwd3130zrFnJzpXi0X+Jd9DidPGT2I5zwGOhqqQ/GA=
-github.com/pulumi/pulumi-dotnet/pulumi-language-dotnet/v3 v3.121.0 h1:obJ0vnTUzQ4+PkO4blKThgUAnrsIKNd09fdyl3it5Eg=
-github.com/pulumi/pulumi-dotnet/pulumi-language-dotnet/v3 v3.121.0/go.mod h1:WhDgw/5uytP3Aeexzy7YKkFN9xrl8hN+uJUywEUJ3aU=
 github.com/pulumi/pulumi-dotnet/pulumi-language-dotnet/v3 v3.121.1 h1:ApOW+p5AWPpcoDSdarmlvXUjjAKxNPt1IxlQOkq9On0=
 github.com/pulumi/pulumi-dotnet/pulumi-language-dotnet/v3 v3.121.1/go.mod h1:TDuEG8YWCCWhYJaiHW/ITqQeMYfLYHWr0EM85/JZTE4=
 github.com/pulumi/pulumi/pkg/v3 v3.279.0 h1:r1uIEo7XrfLlQp4uKK8Ce1eqca0iXlisHR7E3KIfJqg=

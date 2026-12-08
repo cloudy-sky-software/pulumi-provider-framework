@@ -250,7 +250,7 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		return nil, errors.Errorf("unknown resource type %s", invokeTypeToken)
 	}
 
-	getHttpProps := func() (string, string, string) {
+	getHTTPProps := func() (string, string, string) {
 		switch {
 		case crudMap.C != nil:
 			return http.MethodPost, pulschemaPkg.QueryParamsOpCreate, *crudMap.C
@@ -273,7 +273,7 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 	var httpReqErr error
 	switch {
 	case crudMap.R != nil:
-		httpMethod, _, httpEndpointPath = getHttpProps()
+		httpMethod, _, httpEndpointPath = getHTTPProps()
 		// When the invoke is a GET request, all the user-provided
 		// args for the invoke are query params.
 		queryParams, httpReqErr = p.getFunctionQueryParams(args)
@@ -282,7 +282,7 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		}
 	default:
 		var op string
-		httpMethod, op, httpEndpointPath = getHttpProps()
+		httpMethod, op, httpEndpointPath = getHTTPProps()
 		if httpMethod == "" {
 			return nil, errors.Errorf("no endpoints available for invoke %s", invokeTypeToken)
 		}

@@ -261,6 +261,8 @@ github.com/pulumi/pulumi/pkg/v3 v3.279.0 h1:r1uIEo7XrfLlQp4uKK8Ce1eqca0iXlisHR7E
 github.com/pulumi/pulumi/pkg/v3 v3.279.0/go.mod h1:X/wRBeUAqvCOO3ajjeR+QqBczao02+31DxWcj9uXZZQ=
 github.com/pulumi/pulumi/sdk/v3 v3.279.0 h1:m9kWGlr/vIzYsJqGahBVw/se6Wobru8xjBeOpP9k9Yo=
 github.com/pulumi/pulumi/sdk/v3 v3.279.0/go.mod h1:Hv5HOcBS2lpdiTZCn+cWsx0rbpUre8LJBvdXYLhr/BA=
+github.com/pulumi/pulumi/sdk/v3 v3.280.0 h1:wxyNaNXRfOZpbo2FRNuiKW4MIyE2n9/STZkNLUJ4M2o=
+github.com/pulumi/pulumi/sdk/v3 v3.280.0/go.mod h1:beyB2EV9X1drl6AaJp45NzMTZ7lml5xO2O0gRFe8W8o=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
 github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=

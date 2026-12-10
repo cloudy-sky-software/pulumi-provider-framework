@@ -336,6 +336,8 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 		return nil, errors.Errorf("http request failed (status: %s): %s", httpResp.Status, string(body))
 	}
 
+	defer httpResp.Body.Close()
+
 	if httpResp.StatusCode == http.StatusNoContent {
 		return &pulumirpc.InvokeResponse{}, nil
 	}
@@ -344,8 +346,6 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 	if err != nil {
 		return nil, errors.Wrap(err, "reading response body")
 	}
-
-	defer httpResp.Body.Close()
 
 	if len(body) == 0 {
 		logging.V(3).Infof("Response body for invoke was empty (status code: %d; type token: %s)", httpResp.StatusCode, invokeTypeToken)
@@ -681,12 +681,12 @@ func (p *Provider) Create(ctx context.Context, req *pulumirpc.CreateRequest) (*p
 		return p.postCreate(ctx, req, inputs, emptyMap)
 	}
 
+	defer httpResp.Body.Close()
+
 	body, err := io.ReadAll(httpResp.Body)
 	if err != nil {
 		return nil, errors.Wrap(err, "reading response body")
 	}
-
-	defer httpResp.Body.Close()
 
 	if httpResp.StatusCode == http.StatusAccepted && len(body) == 0 {
 		logging.V(3).Infof("Create returned 202 with an empty response body for %s", resourceTypeToken)
@@ -1205,11 +1205,11 @@ func (p *Provider) Delete(ctx context.Context, req *pulumirpc.DeleteRequest) (*p
 		return nil, errors.Wrap(err, "executing http request")
 	}
 
+	defer httpResp.Body.Close()
+
 	if !slices.Contains(validStatusCodesForDelete, httpResp.StatusCode) {
 		return nil, errors.Errorf("http request failed: %v. expected one of %v but got %d", err, validStatusCodesForDelete, httpResp.StatusCode)
 	}
-
-	defer httpResp.Body.Close()
 
 	postDeleteErr := p.providerCallback.OnPostDelete(ctx, req)
 	if postDeleteErr != nil {

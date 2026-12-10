@@ -305,9 +305,15 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 			return &pulumirpc.InvokeResponse{}, nil
 		}
 
-		b, marshalErr := json.Marshal(args.Mappable())
-		if marshalErr != nil {
-			return nil, errors.Wrapf(marshalErr, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+		var b []byte
+		var marshalErr error
+
+		argsMap := args.Mappable()
+		if len(argsMap) > 0 {
+			b, marshalErr = json.Marshal(argsMap)
+			if marshalErr != nil {
+				return nil, errors.Wrapf(marshalErr, "marshaling invoke args as json (type token: %s)", invokeTypeToken)
+			}
 		}
 
 		httpReq, httpReqErr = p.createHTTPRequestWithBody(ctx, httpEndpointPath, httpMethod, b, queryParams, args, nil)

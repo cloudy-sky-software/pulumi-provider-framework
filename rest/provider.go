@@ -300,6 +300,11 @@ func (p *Provider) Invoke(ctx context.Context, req *pulumirpc.InvokeRequest) (*p
 			return nil, errors.Wrapf(httpReqErr, "creating get request (type token: %s)", invokeTypeToken)
 		}
 	} else {
+		if req.Preview {
+			logging.V(3).Infof("Will not invoke mutating invoke action (%s) for preview...", invokeTypeToken)
+			return &pulumirpc.InvokeResponse{}, nil
+		}
+
 		b, marshalErr := json.Marshal(args.Mappable())
 		if marshalErr != nil {
 			return nil, errors.Wrapf(marshalErr, "marshaling invoke args as json (type token: %s)", invokeTypeToken)

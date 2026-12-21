@@ -106,6 +106,8 @@ github.com/cloudy-sky-software/pulschema v0.0.0-20261220005924-9e72a861f0d8 h1:C
 github.com/cloudy-sky-software/pulschema v0.0.0-20261220005924-9e72a861f0d8/go.mod h1:wofwHWgkzM9eGSz0wY25EzBu0g2M1dcK6G07n/qlJeA=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261220190345-d8c615943cd2 h1:RnRyhPav/L6bMqCs0mwO08smMb/A1PYB5jNmOoIfpPU=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261220190345-d8c615943cd2/go.mod h1:6vAWifssxsJrXZyqVHkHf8/ySy20lzfZlzIyj7aFgoQ=
+github.com/cloudy-sky-software/pulschema v0.0.0-20261220192815-5921c924e865 h1:LyFc2SPqoL1D8MIQy00g1iZwoKIyQaZzT0/yVksJ1qo=
+github.com/cloudy-sky-software/pulschema v0.0.0-20261220192815-5921c924e865/go.mod h1:6vAWifssxsJrXZyqVHkHf8/ySy20lzfZlzIyj7aFgoQ=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/danieljoos/wincred v1.2.3 h1:v7dZC2x32Ut3nEfRH+vhoZGvN72+dQ/snVXo/vMFLdQ=
 github.com/danieljoos/wincred v1.2.3/go.mod h1:6qqX0WNrS4RzPZ1tnroDzq9kY3fu1KwE7MRLQK4X0bs=

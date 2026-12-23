@@ -110,6 +110,8 @@ github.com/cloudy-sky-software/pulschema v0.0.0-20261220192815-5921c924e865 h1:L
 github.com/cloudy-sky-software/pulschema v0.0.0-20261220192815-5921c924e865/go.mod h1:6vAWifssxsJrXZyqVHkHf8/ySy20lzfZlzIyj7aFgoQ=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261222020903-2d7ecd931c2a h1:9iB/IflQOuIJJ3vF9AGnw2LH+JFZE6IcT4F3CtiZOCU=
 github.com/cloudy-sky-software/pulschema v0.0.0-20261222020903-2d7ecd931c2a/go.mod h1:HmRiGbaIBoDqUNlbaYXa6qni5Q7+cfoZgVOPvSXIHtk=
+github.com/cloudy-sky-software/pulschema v0.0.0-20261223163450-7a4690760b9f h1:6ukzfGRWqajg7cnxoPeJbUTogb/nlpJjTVcNz30qyx8=
+github.com/cloudy-sky-software/pulschema v0.0.0-20261223163450-7a4690760b9f/go.mod h1:K2U7/vwyPuQT7BYb9k+T/O/ldaV+wqB4CLePbM9KLW4=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/danieljoos/wincred v1.2.3 h1:v7dZC2x32Ut3nEfRH+vhoZGvN72+dQ/snVXo/vMFLdQ=
 github.com/danieljoos/wincred v1.2.3/go.mod h1:6qqX0WNrS4RzPZ1tnroDzq9kY3fu1KwE7MRLQK4X0bs=
@@ -283,10 +285,14 @@ github.com/pulumi/pulumi/pkg/v3 v3.281.0 h1:mqVpdWSzQpS59KD9dEleCyLWi6rCScXrPEb1
 github.com/pulumi/pulumi/pkg/v3 v3.281.0/go.mod h1:hbCYCv5tNCjUJTSRojsDpbQrWfhWcsqfq7yRertTv+0=
 github.com/pulumi/pulumi/pkg/v3 v3.282.0 h1:RgvnHCred+R0WlzsvmnUliAau832HhatjPKfvUlqKVg=
 github.com/pulumi/pulumi/pkg/v3 v3.282.0/go.mod h1:R+teHXvg84UZ8Qc4wLMKBqC7bn8e7PCHGscuu/8hVZQ=
+github.com/pulumi/pulumi/pkg/v3 v3.283.0 h1:BeI/YhF0gBSs6EQG5C1oG6CGHdDQUQLb8C5yE3s4xQY=
+github.com/pulumi/pulumi/pkg/v3 v3.283.0/go.mod h1:LwQZ7CVl7oPno7xYe8ZtH7d0arY5GnYWwVbEXlH/aE0=
 github.com/pulumi/pulumi/sdk/v3 v3.281.0 h1:8t+2bw3uvpk9aQksanfpDS38Y8EJMtarol8z3MUg9F8=
 github.com/pulumi/pulumi/sdk/v3 v3.281.0/go.mod h1:EFOJOk+eq/kCOcsYg8JGMVx4etQCJ1S3UyatCYrLOp8=
 github.com/pulumi/pulumi/sdk/v3 v3.282.0 h1:5hKWnAM88YiKPK6Cbdsy+SHh1T/dtDhu3tg9eZElgwY=
 github.com/pulumi/pulumi/sdk/v3 v3.282.0/go.mod h1:EFOJOk+eq/kCOcsYg8JGMVx4etQCJ1S3UyatCYrLOp8=
+github.com/pulumi/pulumi/sdk/v3 v3.283.0 h1:dMhvJz+ClwXqf//NOfGxpV8TJwdm1DDPQD6CiQkhxuQ=
+github.com/pulumi/pulumi/sdk/v3 v3.283.0/go.mod h1:PJREvd4kdD+cf84WZGc/4z31NyEOqnAFrIxb4iOxaKI=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
 github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0tI/otEQ=
@@ -364,6 +370,10 @@ go.opentelemetry.io/otel/bridge/opentracing v1.47.0 h1:s3CJ/gi1BywMOOKLvu9m6nNDf
 go.opentelemetry.io/otel/bridge/opentracing v1.47.0/go.mod h1:sSsj7slxZdcL7gtBnE7IT1T2yr0Zk85Ynf52xWRnfes=
 go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc v0.23.0 h1:5Ek4qQ5XX0PSQfY7lMW3CvcR36yy8YFDfGnYnaku8zE=
 go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc v0.23.0/go.mod h1:NUKIMOKSexQdTmS1pSxOQBDiVes3DHRier2ePsGW/gQ=
+go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.47.0 h1:LaLVGJtIzHcvHjVs2OftmKcc+M9mdOqS8vZ1fBD1Yes=
+go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.47.0/go.mod h1:vF6H5sNDuQBJWgSX00iZgbIqk2MZZoVMH0ar5t5bOpw=
+go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.47.0 h1:7kszRN4Ze5GeAkUnBjBSUIunVBMA+mZIG04auueqguM=
+go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.47.0/go.mod h1:CLzakYy8jOdkBfcveCWYkeKJxujcF4xPhh2Z7IfE98U=
 go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0 h1:julhjPeUH/q/7hinbSdDdqt5h7Zw9YWmRlWRhI0jd54=
 go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0/go.mod h1:Ao2mz688LH/tFf0yMAenidq6k2YNSx6SIY2q6jDACck=
 go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 h1:UFpxOpYPmMNUtOWhdb+nC1WELIgVf8z9higURrbzYU4=

@@ -3,7 +3,7 @@ module github.com/cloudy-sky-software/pulumi-provider-framework
 go 1.27
 
 require (
-	github.com/cloudy-sky-software/pulschema v0.0.0-20261228155858-d2fe89c721e5
+	github.com/cloudy-sky-software/pulschema v0.0.0-20261229023541-d2c06dc9c9d3
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/golang/protobuf v1.5.4
 	github.com/pkg/errors v0.9.1
